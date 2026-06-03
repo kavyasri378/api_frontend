@@ -1,0 +1,131 @@
+.performance-panel {
+  margin-bottom: 16px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--panel-alt) 0%, var(--panel) 100%);
+}
+
+.performance-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.performance-panel__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.performance-panel__header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.performance-panel__header p {
+  margin: 6px 0 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.performance-panel__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.performance-panel__metric {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-strong);
+}
+
+.performance-panel__metric span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.performance-panel__metric strong {
+  font-size: 1.25rem;
+  color: var(--text);
+}
+
+.performance-panel__chart-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-strong);
+  overflow: hidden;
+}
+
+.performance-panel__chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.performance-panel__chart-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.performance-panel__chart-note {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.performance-panel__chart {
+  height: 260px;
+  padding: 12px 8px 8px 0;
+}
+
+.performance-panel__empty {
+  padding: 16px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--panel-strong);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.performance-panel__empty--error {
+  border-style: solid;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+@media (max-width: 900px) {
+  .performance-panel__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .performance-panel__header,
+  .performance-panel__chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .performance-panel__metrics {
+    grid-template-columns: 1fr;
+  }
+}
