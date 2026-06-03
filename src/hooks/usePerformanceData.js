@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'https://api-backend-0jw0.onrender.com';
+
 const emptyPerformanceMetrics = {
   current: null,
   average: null,
@@ -28,7 +30,7 @@ export function usePerformanceData(url, refreshKey) {
       setError(null);
 
       try {
-        const response = await fetch(`/api/performance?url=${encodeURIComponent(url)}`, {
+        const response = await fetch(`${API_BASE}/api/performance?url=${encodeURIComponent(url)}`, {
           signal: abortController.signal,
         });
         const payload = await response.json();

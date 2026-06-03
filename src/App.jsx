@@ -24,6 +24,9 @@ import {
 } from 'lucide-react';
 import { usePerformanceData } from './hooks/usePerformanceData';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'https://api-backend-0jw0.onrender.com';
+const apiFetch = (path, options) => fetch(`${API_BASE}${path}`, options);
+
 const defaultHeaders = '{\n  "Accept": "application/json",\n  "Content-Type": "application/json"\n}';
 const methodsWithBody = ['POST', 'PUT', 'PATCH', 'DELETE'];
 const PerformancePanel = lazy(() => import('./components/PerformancePanel'));
@@ -124,13 +127,13 @@ function App() {
 
   const fetchData = async () => {
     try {
-      const hRes = await fetch('/api/history');
+      const hRes = await apiFetch('/api/history');
       setHistory(await hRes.json());
-      const cRes = await fetch('/api/collections');
+      const cRes = await apiFetch('/api/collections');
       setCollections(await cRes.json());
-      const eRes = await fetch('/api/environments');
+      const eRes = await apiFetch('/api/environments');
       setEnvironments(await eRes.json());
-      const mRes = await fetch('/api/mocks');
+      const mRes = await apiFetch('/api/mocks');
       setMocks(await mRes.json());
     } catch {}
   };
@@ -212,7 +215,7 @@ function App() {
 
   const handleClearHistory = async () => {
     try {
-      await fetch('/api/history', { method: 'DELETE' });
+      await apiFetch('/api/history', { method: 'DELETE' });
       setHistory([]);
     } catch {
       setError({ error: 'Failed to clear history on server.' });
@@ -265,7 +268,7 @@ function App() {
     if (!editingEnv) return;
     try {
       if (editingEnv._id) {
-        const res = await fetch(`/api/environments/${editingEnv._id}`, {
+        const res = await apiFetch(`/api/environments/${editingEnv._id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(editingEnv),
@@ -273,7 +276,7 @@ function App() {
         const updated = await res.json();
         setEnvironments(environments.map(e => e._id === updated._id ? updated : e));
       } else {
-        const res = await fetch('/api/environments', {
+        const res = await apiFetch('/api/environments', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(editingEnv),
@@ -288,7 +291,7 @@ function App() {
   };
 
   const handleDeleteEnv = async (id) => {
-    await fetch(`/api/environments/${id}`, { method: 'DELETE' });
+    await apiFetch(`/api/environments/${id}`, { method: 'DELETE' });
     setEnvironments(environments.filter(e => e._id !== id));
     if (activeEnvId === id) setActiveEnvId('');
   };
@@ -300,7 +303,7 @@ function App() {
     try {
       let parsedHeaders = {};
       try { parsedHeaders = headers ? JSON.parse(headers) : {}; } catch { /* ignore */ }
-      const res = await fetch('/api/loadtest', {
+      const res = await apiFetch('/api/loadtest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -326,11 +329,11 @@ function App() {
     if (!editingMock) return;
     try {
       if (editingMock._id) {
-        const res = await fetch(`/api/mocks/${editingMock._id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(editingMock) });
+        const res = await apiFetch(`/api/mocks/${editingMock._id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(editingMock) });
         const updated = await res.json();
         setMocks(mocks.map(m => m._id === updated._id ? updated : m));
       } else {
-        const res = await fetch('/api/mocks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(editingMock) });
+        const res = await apiFetch('/api/mocks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(editingMock) });
         const created = await res.json();
         setMocks([created, ...mocks]);
       }
@@ -340,12 +343,12 @@ function App() {
   };
 
   const handleDeleteMock = async (id) => {
-    await fetch(`/api/mocks/${id}`, { method: 'DELETE' });
+    await apiFetch(`/api/mocks/${id}`, { method: 'DELETE' });
     setMocks(mocks.filter(m => m._id !== id));
   };
 
   const handleToggleMock = async (mock) => {
-    const res = await fetch(`/api/mocks/${mock._id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...mock, enabled: !mock.enabled }) });
+    const res = await apiFetch(`/api/mocks/${mock._id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...mock, enabled: !mock.enabled }) });
     const updated = await res.json();
     setMocks(mocks.map(m => m._id === updated._id ? updated : m));
   };
@@ -357,7 +360,7 @@ function App() {
     try {
       let parsedHeaders = {};
       try { parsedHeaders = headers ? JSON.parse(headers) : {}; } catch { /* ignore */ }
-      const res = await fetch('/api/securitytest', {
+      const res = await apiFetch('/api/securitytest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: substituteVars(url), method, headers: parsedHeaders }),
@@ -374,7 +377,7 @@ function App() {
     try {
       let parsedHeaders = {};
       try { parsedHeaders = headers ? JSON.parse(headers) : {}; } catch { /* ignore */ }
-      const res = await fetch('/api/loadtest/rampup', {
+      const res = await apiFetch('/api/loadtest/rampup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -403,7 +406,7 @@ function App() {
       form.append('headers', JSON.stringify(parsedHeaders));
       form.append('body', substituteVars(body) || '');
       form.append('assertions', assertions || '{}');
-      const res = await fetch('/api/datatest', { method: 'POST', body: form });
+      const res = await apiFetch('/api/datatest', { method: 'POST', body: form });
       setDataTestResult(await res.json());
     } catch (e) { setDataTestResult({ error: e.message }); }
     finally { setDataTestRunning(false); }
@@ -417,7 +420,7 @@ function App() {
       let parsedHeaders = {};
       try { parsedHeaders = headers ? JSON.parse(headers) : {}; } catch { /* ignore */ }
       const fetchOne = async (u) => {
-        const res = await fetch('/api/test', {
+        const res = await apiFetch('/api/test', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url: u, method, headers: parsedHeaders, body: substituteVars(body), auth: { type: authType, token: substituteVars(authToken), username: substituteVars(authUsername), password: substituteVars(authPassword) }, assertions: {} }),
@@ -458,7 +461,7 @@ function App() {
     setRunningColId(colId);
     setTestRun(null);
     try {
-      const res = await fetch(`/api/collections/${colId}/run`, { method: 'POST' });
+      const res = await apiFetch(`/api/collections/${colId}/run`, { method: 'POST' });
       const data = await res.json();
       setTestRun(data);
     } catch (e) {
@@ -480,7 +483,7 @@ function App() {
       };
 
       if (newColName && !selectedColId) {
-        const cRes = await fetch('/api/collections', {
+        const cRes = await apiFetch('/api/collections', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: newColName, requests: [{ name: saveReqName, request: reqPayload }] })
@@ -488,7 +491,7 @@ function App() {
         const col = await cRes.json();
         setCollections([col, ...collections]);
       } else if (selectedColId) {
-        const cRes = await fetch(`/api/collections/${selectedColId}/requests`, {
+        const cRes = await apiFetch(`/api/collections/${selectedColId}/requests`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: saveReqName, request: reqPayload })
@@ -507,7 +510,7 @@ function App() {
   const handleDeleteCollection = async (id) => {
     if (!window.confirm('Delete this collection? This cannot be undone.')) return;
     try {
-      await fetch(`/api/collections/${id}`, { method: 'DELETE' });
+      await apiFetch(`/api/collections/${id}`, { method: 'DELETE' });
       setCollections(collections.filter((col) => col._id !== id));
       if (runningColId === id) setRunningColId(null);
     } catch (e) {
@@ -577,7 +580,7 @@ function App() {
       };
 
       const start = performance.now();
-      const res = await fetch('/api/test', {
+      const res = await apiFetch('/api/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
